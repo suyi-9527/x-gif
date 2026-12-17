@@ -1,3 +1,4 @@
+const API_BASE = 'https://x-gif-api.suyi-tools-9527.workers.dev';
 const $ = id => document.getElementById(id);
 let sourceBlob, sourceURL, gifURL, mediaItems = [], busy = false, controller;
 const log = (event, details = '') => console.info(`[X GIF] ${event}`, details);
@@ -38,9 +39,10 @@ async function fetchVideo(url) {
   if (parsed.protocol !== 'https:') throw new Error('请使用 HTTPS 视频地址');
   message('正在获取视频…');
   let response;
-  try { response = await fetch(parsed.href, { signal: AbortSignal.timeout(60000), credentials: 'omit' }); }
+  const target = parsed.hostname === 'video.twimg.com' ? `${API_BASE}/api/video?url=${encodeURIComponent(parsed.href)}` : parsed.href;
+  try { response = await fetch(target, { signal: AbortSignal.timeout(90000), credentials: 'omit' }); }
   catch { throw new Error('无法下载视频：请检查网络及地址是否允许跨域，也可先下载 MP4 再从本地选择'); }
-  if (!response.ok) throw new Error(`视频下载失败（${response.status}）`);
+  if (!response.ok) { const detail = await response.json().catch(() => ({})); throw new Error(detail.error || `视频下载失败（${response.status}）`); }
   if (Number(response.headers.get('Content-Length')) > 100 * 1048576) throw new Error('视频超过 100 MB，请先裁剪');
   const reader = response.body.getReader(), chunks = []; let total = 0;
   try {
@@ -64,9 +66,16 @@ $('parse-form').addEventListener('submit', async event => {
     const id = url.pathname.match(/\/status\/(\d+)/)?.[1];
     if (!id) throw new Error('链接中没有找到推文编号');
     message('正在解析推文…'); log('parse.start', id);
-    const response = await fetch(`https://api.fxtwitter.com/status/${id}`, { signal: AbortSignal.timeout(25000), credentials: 'omit' });
-    if (!response.ok) throw new Error(`解析服务暂不可用（${response.status}）`);
-    const data = await response.json();
+    const data = await Promise.any([
+      fetch(`${API_BASE}/api/parse?id=${id}`, { signal: AbortSignal.timeout(25000), credentials: 'omit' }),
+      fetch(`https://api.fxtwitter.com/status/${id}`, { signal: AbortSignal.timeout(25000), credentials: 'omit' })
+    ].map(async pending => {
+      const response = await pending;
+      if (!response.ok) throw new Error(`解析服务返回 ${response.status}`);
+      const result = await response.json();
+      if (!result.tweet) throw new Error('没有找到公开推文');
+      return result;
+    })).catch(() => { throw new Error('解析失败，请检查网络或稍后重试'); });
     mediaItems = (data.tweet?.media?.videos || []).map(item => {
       const variants = (item.formats || item.variants || []).filter(v => v.url && (v.container === 'mp4' || v.content_type === 'video/mp4')).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
       return { ...item, url: variants[0]?.url || item.url };

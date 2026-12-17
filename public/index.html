@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>X GIF · 视频转动图</title><link rel="stylesheet" href="style.css"><script src="vendor/gif.js" defer></script><script src="app.js" defer></script>
+<title>X GIF · 视频转动图</title><link rel="stylesheet" href="style.css"><script src="vendor/gif.js" defer></script><script src="app.js?v=3" defer></script>
 </head>
 <body>
 <main>
@@ -23,6 +23,6 @@
 <progress id="progress" max="100" value="0" hidden></progress><p id="conversion-status" role="status" aria-live="polite"></p>
 </section>
 <section id="result" class="card" hidden><div class="section-heading"><h2>动图已就绪</h2><span id="gif-info"></span></div><div class="gif-preview"><img id="gif" alt="转换后的 GIF 动图"></div><a id="save-gif" class="button" download="x-gif.gif">下载 GIF ↓</a></section>
-<footer><span>纯前端 · 开源 · 无需安装</span><p>解析通过第三方 FxTwitter 接口完成，链接会发送给该服务。访问 X 媒体需网络可达；不能读取私密推文。</p></footer>
+<footer><span>纯前端 · 开源 · 无需安装</span><p>推文支持后端与直连双路解析，视频由 Cloudflare 中转，GIF 在本机生成。不支持私密推文。</p></footer>
 </main>
 </body></html>
