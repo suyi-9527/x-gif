@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>X GIF · 视频转动图</title><link rel="stylesheet" href="style.css"><script src="vendor/gif.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<main>
+<header><a class="brand" href="./">X <span>GIF</span></a><span class="badge">浏览器本地转换</span></header>
+<section class="intro"><p class="eyebrow">SAVE THE MOMENT</p><h1>把喜欢的瞬间<br>变成一张 GIF<span>。</span></h1><p>粘贴 X / Twitter 链接，提取原视频，再转成真正的动图。</p></section>
+<section class="card">
+<form id="parse-form"><label for="url">推文链接或 MP4 地址</label><div class="input-row"><input id="url" type="text" placeholder="https://x.com/…/status/…" autocomplete="off" required><button id="parse">提取视频 <span>↗</span></button></div></form>
+<div class="divider"><span>或使用本地视频</span></div><label class="upload" for="file">＋ 选择视频文件<input id="file" type="file" accept="video/*" hidden></label>
+<p id="status" role="status" aria-live="polite">无需登录 · 视频转换不上传服务器</p>
+</section>
+<section id="editor" class="card" hidden>
+<div class="section-heading"><h2>你的视频</h2><a id="original" target="_blank" rel="noopener noreferrer" hidden>原始 MP4 ↗</a></div>
+<div id="choices" hidden><label for="media">选择视频</label><select id="media"></select></div>
+<video id="video" controls playsinline preload="metadata"></video>
+<div class="actions"><button id="save-mp4" class="secondary">下载 MP4</button><span id="info"></span></div>
+<div class="settings"><label>起点 / 秒<input id="start" type="number" min="0" step="0.1" value="0"></label><label>时长 / 秒<input id="duration" type="number" min="0.1" max="20" step="0.1" value="5"></label><label>宽度<select id="width"><option value="320">320 px · 小巧</option><option value="480" selected>480 px · 推荐</option><option value="640">640 px · 清晰</option></select></label><label>帧率<select id="fps"><option value="10">10 FPS</option><option value="15" selected>15 FPS</option><option value="20">20 FPS</option></select></label></div>
+<div class="convert-row"><button id="convert">生成 GIF</button><button id="cancel" class="secondary" hidden>取消</button><span class="hint">单次最多 20 秒，手机建议 480 px</span></div>
+<progress id="progress" max="100" value="0" hidden></progress><p id="conversion-status" role="status" aria-live="polite"></p>
+</section>
+<section id="result" class="card" hidden><div class="section-heading"><h2>动图已就绪</h2><span id="gif-info"></span></div><div class="gif-preview"><img id="gif" alt="转换后的 GIF 动图"></div><a id="save-gif" class="button" download="x-gif.gif">下载 GIF ↓</a></section>
+<footer><span>纯前端 · 开源 · 无需安装</span><p>解析通过第三方 FxTwitter 接口完成，链接会发送给该服务。访问 X 媒体需网络可达；不能读取私密推文。</p></footer>
+</main>
+</body></html>
